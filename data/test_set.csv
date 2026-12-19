@@ -1,0 +1,7 @@
+question,gold_doc,reference_answer
+What does a pooling layer do in a CNN?,convolutional_neural_network.txt,It downsamples feature maps by combining outputs of neuron clusters
+...
+
+question,gold_doc,reference_answer
+How does a convolutional layer process an input image?,convolutional_neural_network.txt,It convolves learnable filters across the input to produce activation maps
+What learning rate did the original BERT paper use for pretraining?,NONE,NOT_IN_DOCS
