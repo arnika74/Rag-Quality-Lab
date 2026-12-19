@@ -1,3 +1,20 @@
+## Retrieval failure: gradient boosting
+
+**Question:** "Which ensemble method builds trees one after another, with each new tree correcting the errors of the previous ones?"
+**Gold:** gradient_boosting.txt. **Retrieved (k=3):** decision_tree_learning, random_forest, random_forest.
+
+**Why (hypothesis, tested):** the question never says "boosting". Retrieval matched the general idea of
+a tree ensemble, so the more general articles ranked higher. When I asked "What is gradient boosting?"
+the correct document ranked first (0.702), so the document is retrievable and the weakness is
+descriptive, topic-less queries.
+
+**Config comparison:** only chunk300 with k=5 found the document (at rank 5). Since this is one question
+out of 30, I can't conclude that chunk size matters.
+
+**Limitation:** a hit means the right document came back, not that the chunk with the answer did.
+
+
+<!-- 
 # Retrieval failures
 
 | Config | Misses | Question | Gold | Got |
@@ -17,4 +34,4 @@ Gradient boosting is a machine learning technique based on boosting in a functio
 ℓ2 penalty on the leaf values can also be used to avoid overfitting. Usage Gradient boosting can be used in the field of learning to rank. The commercial web search engines Yahoo and Yandex use varian ...
 
 0.586 | gradient_boosting.txt #2
-with some probabilistic distribution. The goal is to find some function F̂(x) that best approximates the output variable from the values of input variables. This is formalized by introducing some loss ...
+with some probabilistic distribution. The goal is to find some function F̂(x) that best approximates the output variable from the values of input variables. This is formalized by introducing some loss ... -->
