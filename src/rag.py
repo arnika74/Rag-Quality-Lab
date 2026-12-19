@@ -9,8 +9,13 @@ client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 GEN_MODEL = os.getenv("GEN_MODEL", "gemini-3.5-flash-lite")
 
 CACHE_PATH = "results/llm_cache.json"
-MIN_GAP_SECONDS = 4          # pause between real API calls (free-tier rate limits)
-_last_call = 0.0
+# MIN_GAP_SECONDS = 4          # pause between real API calls (free-tier rate limits)
+# _last_call = 0.0
+_last_call = {}
+def gap_for(model):
+    if "flash-lite" in model:
+        return 5                      # limit 15 RPM -> 4s minimum, 5s for safety
+    return 13  
 
 os.makedirs("results", exist_ok=True)
 _cache = {}
@@ -41,18 +46,17 @@ PROMPTS = {"strict": STRICT, "loose": LOOSE}
 
 def call_llm(prompt, model=None, retries=5):
     """Call Gemini with caching, spacing between calls, and retry on errors."""
-    global _last_call
     model = model or GEN_MODEL
     key = hashlib.sha256((model + "||" + prompt).encode()).hexdigest()
     if key in _cache:
         return _cache[key]
 
     for attempt in range(retries):
-        wait = MIN_GAP_SECONDS - (time.time() - _last_call)
+        wait = gap_for(model) - (time.time() - _last_call.get(model, 0))
         if wait > 0:
             time.sleep(wait)
         try:
-            _last_call = time.time()
+            _last_call[model] = time.time()
             resp = client.models.generate_content(
                 model=model,
                 contents=prompt,
@@ -67,8 +71,11 @@ def call_llm(prompt, model=None, retries=5):
             msg = str(e)
             if "404" in msg or "NOT_FOUND" in msg or "API key" in msg:
                 raise RuntimeError(f"Non-retryable error: {msg}")
-            delay = 10 * (attempt + 1)
-            print(f"API error ({msg[:150]}); retrying in {delay}s...")
+            if "429" in msg and attempt >= 2:
+                raise RuntimeError("Quota still exhausted. Check the daily limit, "
+                                   "or wait and re-run. Progress is cached.")
+            delay = 65 if "429" in msg else 10 * (attempt + 1)
+            print(f"API error ({msg[:100]}); retrying in {delay}s...")
             time.sleep(delay)
     raise RuntimeError("LLM call failed after retries")
 

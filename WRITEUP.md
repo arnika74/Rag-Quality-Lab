@@ -14,6 +14,7 @@ out of 30, I can't conclude that chunk size matters.
 **Limitation:** a hit means the right document came back, not that the chunk with the answer did.
 
 
+
 <!-- 
 # Retrieval failures
 
@@ -35,3 +36,10 @@ Gradient boosting is a machine learning technique based on boosting in a functio
 
 0.586 | gradient_boosting.txt #2
 with some probabilistic distribution. The goal is to find some function F̂(x) that best approximates the output variable from the values of input variables. This is formalized by introducing some loss ... -->
+
+
+chunk300_k3_strict (gen model: gemini-3.5-flash-lite, judge: gemini-3.5-flash-lite) ===
+faithfulness (claims supported / total): 53/53 = 1.000
+answers fully supported: 1.000 (28 judged, 0 judge failures)
+refusal rate on unanswerable: 1.000 (6/6)
+false refusal rate on answerable: 0.067 (2/30)
