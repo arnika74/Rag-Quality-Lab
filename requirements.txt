@@ -2,3 +2,5 @@ sentence-transformers
 numpy
 pandas
 wikipedia-api
+python-dotenv
+google-genai
