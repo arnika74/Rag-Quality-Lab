@@ -43,3 +43,22 @@ faithfulness (claims supported / total): 53/53 = 1.000
 answers fully supported: 1.000 (28 judged, 0 judge failures)
 refusal rate on unanswerable: 1.000 (6/6)
 false refusal rate on answerable: 0.067 (2/30)
+
+
+=== chunk300_k5_strict (gen model: gemini-3.5-flash-lite, judge: gemini-3.5-flash-lite) ===
+faithfulness (claims supported / total): 44/44 = 1.000
+answers fully supported: 1.000 (29 judged, 0 judge failures)
+refusal rate on unanswerable: 1.000 (6/6)
+false refusal rate on answerable: 0.033 (1/30)
+
+=== chunk150_k3_strict (gen model: gemini-3.5-flash-lite, judge: gemini-3.5-flash-lite) ===
+faithfulness (claims supported / total): 40/41 = 0.976
+answers fully supported: 0.958 (24 judged, 0 judge failures)
+refusal rate on unanswerable: 1.000 (6/6)
+false refusal rate on answerable: 0.200 (6/30)
+
+=== chunk300_k3_loose (gen model: gemini-3.5-flash-lite, judge: gemini-3.5-flash-lite) ===
+faithfulness (claims supported / total): 90/90 = 1.000
+answers fully supported: 1.000 (36 judged, 0 judge failures)
+refusal rate on unanswerable: 0.000 (0/6)
+false refusal rate on answerable: 0.000 (0/30)
