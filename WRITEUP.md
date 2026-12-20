@@ -24,7 +24,6 @@ answer faithfulness and refusal behavior.
 ## 4. Results
 
 ### Retrieval
-(paste your table from results/results.md)
 
 | Config | Answerable Qs | Hit-rate | MRR |
 |---|---|---|---|
@@ -126,18 +125,17 @@ refusal (1/30). A keyword detector with a length limit can fail in both directio
 
 ## 6. How reliable is the judge?
 - Self-judge faithfulness: [1.000]; separate judge: [ ]
-- I checked [20] verdicts by hand and agreed with the judge on [20/20].
+- I checked 20 verdicts by hand and agreed with the judge on 20/20.
 - Disagreements: 1 
 
 - **Judge:** gemini-3.5-flash-lite, the same model that generated the answers, so it
   may be lenient toward its own output. Gemini 3.6 Flash was limited to 20 requests
   per day, so I could not use it as the main judge.
 - **Hand check:** I read 21 claims against the retrieved chunks (20 sampled at random
-  from the loose-prompt answers, plus [1] claim the judge marked unsupported in the
+  from the loose-prompt answers, plus 1 claim the judge marked unsupported in the
   chunk150 run) and recorded my own verdicts before looking at the judge's. I agreed
-  on 21 of 21. [I marked N claims supported and M unsupported.]
-- **Disagreements:** none. [Describe the one unsupported claim: what it said and why
-  the chunks did not support it.]
+  on 21 of 21. [I marked 20 claims supported and 1 unsupported.]
+- **Disagreements:** none. 14,LSTM was designed to solve the vanishing gradient problem in standard recurrent networks,False,true in general but not in these chunks; marked f
 - **Limits of this check:** 21 claims is too few to estimate the judge's error rate;
   it only shows it made no errors on this sample. Almost all claims were supported, so
   the check tests leniency much better than strictness. A judge from the same model

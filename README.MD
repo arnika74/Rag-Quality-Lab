@@ -155,5 +155,5 @@ the system as the answer generator and judge. See WRITEUP.md, section 8.
 
 ## License and attribution
 
-Code: [choose a license, e.g. MIT]. Documents are from Wikipedia, licensed
+Documents are from Wikipedia, licensed
 CC BY-SA 4.0. See SOURCES.md for each article's URL.
