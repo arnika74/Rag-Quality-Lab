@@ -1,0 +1,22 @@
+id,claim,my_verdict,notes
+1,The least squares approach specifically includes ordinary least squares.,True,
+2,The technique that allows a support vector machine (SVM) to efficiently perform non-linear classification is the kernel trick.,True,supported by "SVMs can efficiently perform non-linear classification using the kernel trick" in chunk #0; fully stated
+3,Pooling layers grant a degree of local translational invariance to the features.,True,implied
+4,"The text only discusses bootstrap aggregating (bagging), random forests, rotation forests, and extremely randomized trees (ExtraTrees).",True,implies as claim is T by all three chunks 
+5,Overfitting is the production of a mathematical model or analysis that corresponds too closely or exactly to a particular set of training data.,True,supported
+6,the k-means algorithm tries to minimize the within-cluster sum of squares (WCSS),True,implied with claim
+7,"Pooling layers combine the outputs of neuron clusters at one layer into a single neuron in the next layer, reducing the dimensions of the data.",True,supported by chunks
+8,"Classification trees have a predicted outcome or target variable that is discrete, representing a class to which the data belongs.",True,claimed
+9,An LSTM unit typically uses an output gate to regulate the flow of information.,True,implied
+10,Update involves recalculating the means of the points in each cluster.,True,supported
+11,The connectivity pattern of convolutional networks was inspired by the organization of the animal visual cortex.,True,implied
+12,These methods build trees in parallel rather than sequentially correcting previous errors.,True,supported
+13,"For classification tasks, the output of the random forest is the class selected by most trees.",True,implied
+14,LSTM was designed to solve the vanishing gradient problem in standard recurrent networks,False,true in general but not in these chunks; marked f
+15,The essence of overfitting is unknowingly extracting residual variation (noise) as if it represents the underlying model structure.,True,claimed
+16,The workflow of k-means clustering generally involves an iterative refinement approach (similar to the expectation-maximization algorithm) to partition n observations into k clusters.,True,claimed
+17,Stacking these activation maps for all filters along the depth dimension forms the full output volume.,True,supported
+18,The mechanism that lets a transformer contextualize tokens and weigh their relevance is the multi-head attention mechanism (or self-attention).,True,implied with the claim
+19,"It often occurs when a model contains more parameters than can be justified by the data, or when the function class is too large relative to the dataset size.",True,supported by the chunks
+20,An LSTM unit typically uses an input gate to regulate the flow of information.,True,implied by the claim
+21,"By using a tiling region with shared weights (such as a 5 × 5 region), the layer significantly reduces the number of free parameters compared to fully connected layers, allowing the network to be deeper and avoiding issues like vanishing or exploding gradients.",True,supported
