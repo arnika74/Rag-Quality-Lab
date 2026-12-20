@@ -37,12 +37,12 @@ Hit is judged at document level (gold document appears in top-k chunks).
 
 
 ### Generation
-| Config | Faithfulness | Fully supported answers | Refusal (unanswerable) | False refusal |
+| Config | Faithfulness (claims) | Fully supported answers | Refusal (unanswerable) | False refusal (answerable) |
 |---|---|---|---|---|
-| chunk300, k=3, strict | [ ] | [ ] | 6/6 | 2/30 |
-| chunk300, k=5, strict | | | | |
-| chunk150, k=3, strict | | | | |
-| chunk300, k=3, loose | | | | |
+| chunk300, k=3, strict | 53/53 = 1.000 | 28/28 | 6/6 | 2/30 |
+| chunk300, k=5, strict | 44/44 = 1.000 | 29/29 | 6/6 | 1/30 |
+| chunk150, k=3, strict | 40/41 = 0.976 | 23/24 | 6/6 | 6/30 |
+| chunk300, k=3, loose | 79/79 = 1.000 | 30/30 | 6/6 | [0/30 or 1/30, after your check] |
 
 [One or two sentences: what changed between rows, and whether the difference is large
 enough to trust. With 30 questions, one question is 3.3 points.]
@@ -107,6 +107,22 @@ had no answer in its context and refused. At chunk300 the same chunk ranked 2nd.
 
 Lesson: document-level hit-rate hides this failure. A "hit" only shows the right
 article came back, not the right passage.
+
+### 5.4 The refusal detector was wrong twice
+
+The loose prompt first scored 0/6 refusals on unanswerable questions, but reading the
+answers showed all six were correct refusals worded as "there is no mention of ...".
+My detector only matched the strict prompt's exact sentence (false negative). After I
+widened it to a phrase list, it flagged a correct answer about pooling because it
+contained "do not provide" (false positive). I added a length limit (under 350 characters),
+since real refusals are short. Final loose-prompt refusal rate: 6/6. Faithfulness
+for the loose prompt had been inflated (90/90) because refusals were judged as
+supported claims; excluding them gives 79/79 over 30 answers.
+The loose prompt's answer to the gradient boosting question was a long refusal
+("there is no mention of an ensemble method that builds trees one after another...")
+that my length rule did not catch, so I checked it by hand and count it as a false
+refusal (1/30). A keyword detector with a length limit can fail in both directions;
+[I changed it to look only at the start of the answer / I report this case manually].The detector is still a heuristic, so I read every flagged answer by hand.
 
 ## 6. How reliable is the judge?
 - Self-judge faithfulness: [1.000]; separate judge: [ ]

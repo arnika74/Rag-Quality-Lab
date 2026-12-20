@@ -4,14 +4,13 @@ from retrieve import Retriever
 from rag import answer, call_llm, format_context
 
 JUDGE_MODEL = os.getenv("JUDGE_MODEL") or None     # None -> uses GEN_MODEL
-REFUSAL_PHRASES = ["i don't know based on the provided documents",
-                   "no mention of", "does not mention", "not mentioned",
-                   "does not specify", "does not provide", "not provide",
-                   "cannot be determined", "not contain"]
+REFUSAL_PHRASES = ["i don't know", "no mention of", "does not mention", "not mentioned",
+                   "does not specify", "does not provide", "does not contain",
+                   "cannot be determined", "not stated"]
 
 def is_refusal(ans):
     a = ans.lower().replace("\u2019", "'")
-    return any(p in a for p in REFUSAL_PHRASES)
+    return len(a) < 350 and any(p in a for p in REFUSAL_PHRASES)
 
 JUDGE_PROMPT = """You are checking whether an answer is supported by the given context.
 
