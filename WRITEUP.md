@@ -65,15 +65,35 @@ out of 30, I can't conclude that chunk size matters.
 
 ### 5.2 K-means workflow: a retrieval "hit" that still failed
 
-The k-means document was retrieved, so this counts as a hit in my hit-rate metric,
-but the system refused to answer. The top 3 chunks (chunk300, k=3) were
-#23 (software implementations), #11 (drawbacks) and #0 (introduction). The chunk
-describing the assign/update steps ranked [N] with score [X]. The query's word
-"workflow" and general k-means vocabulary matched chunks about usage and
-discussion rather than the algorithm description, so the generator had no steps
-to report and refused.
+**Question:** "What is the workflow of k-means clustering?"
+**Gold:** k_means_clustering.txt. **Config:** chunk300, k=3, strict prompt.
 
-Same lesson as the BERT case: document-level hit-rate overstates retrieval quality.
+**What happened:** the right document was retrieved, so my hit-rate metric counted
+this as a hit. But the system answered "I don't know based on the provided
+documents."
+
+**Why:** the top 3 chunks were all from the k-means article but none described the
+algorithm's steps. They were #23 (0.702, software libraries that implement k-means),
+#11 (0.671, discussion of drawbacks) and #0 (0.643, the introduction). The chunks
+that mention the "update step" were #2 (rank 5, 0.632), #5 (rank 6, 0.630), #4
+(rank 14, 0.569) and #9 (rank 15, 0.563). The best one missed the top 3 by two
+places, and the score gap was small (0.632 vs 0.643 for rank 3). The query wording
+("workflow") matched chunks about usage and discussion more closely than the
+passage describing the procedure, so the generator had no steps in its context and
+refused, which is the behavior the strict prompt asks for.
+
+**What this shows:**
+- Document-level hit-rate overstated retrieval quality here. The right article
+  came back, but not the right passage.
+- The failure is in retrieval, not generation. With k=5, the chunk at rank 5 would
+  have been included, and the k=5 run had one fewer false refusal than k=3
+  (1 vs 2 of 30).
+- The refusal itself was correct given the context. The strict prompt turned a
+  retrieval miss into a safe non-answer instead of a made-up one.
+
+**Possible fixes (not tested):** rewrite the query before retrieval (e.g. "steps of
+the k-means algorithm: assignment and update"), use a larger k, or measure hit-rate
+at chunk level so that this failure shows up in the metric.
 
 ### 5.3 Same hit-rate, more false refusals: chunk150 vs chunk300
 
