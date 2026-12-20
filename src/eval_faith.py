@@ -4,7 +4,14 @@ from retrieve import Retriever
 from rag import answer, call_llm, format_context
 
 JUDGE_MODEL = os.getenv("JUDGE_MODEL") or None     # None -> uses GEN_MODEL
-REFUSAL = "i don't know based on the provided documents"
+REFUSAL_PHRASES = ["i don't know based on the provided documents",
+                   "no mention of", "does not mention", "not mentioned",
+                   "does not specify", "does not provide", "not provide",
+                   "cannot be determined", "not contain"]
+
+def is_refusal(ans):
+    a = ans.lower().replace("\u2019", "'")
+    return any(p in a for p in REFUSAL_PHRASES)
 
 JUDGE_PROMPT = """You are checking whether an answer is supported by the given context.
 
@@ -40,7 +47,7 @@ def run(index_name="chunk300", k=3, style="strict", test_path="data/test_set.csv
     for i, t in enumerate(df.itertuples(), 1):
         out = answer(t.question, r, k=k, prompt_style=style)
         ans = out["answer"]
-        refused = REFUSAL in ans.lower().replace("\u2019", "'")
+        refused = is_refusal(ans)
         row = {"question": t.question, "gold_doc": t.gold_doc, "answer": ans,
                "refused": refused, "n_claims": 0, "n_supported": 0,
                "judge_ok": False, "claims": ""}

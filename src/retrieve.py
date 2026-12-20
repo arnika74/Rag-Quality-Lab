@@ -1,6 +1,7 @@
 import json, sys
 import numpy as np
 from sentence_transformers import SentenceTransformer
+import os
 
 class Retriever:
     def __init__(self, name="chunk300", model="all-MiniLM-L6-v2"):
@@ -16,7 +17,7 @@ class Retriever:
         return [{**self.chunks[i], "score": float(scores[i])} for i in top]
 
 if __name__ == "__main__":
-    r = Retriever()
+    r = Retriever(os.environ.get("INDEX", "chunk300"))
     for hit in r.search(" ".join(sys.argv[1:]) or "What is dropout?", k=3):
         print(f"{hit['score']:.3f} | {hit['doc']} #{hit['chunk_id']}")
         print(hit["text"][:200], "...\n")

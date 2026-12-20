@@ -1,3 +1,118 @@
+# RAG Answer Quality Lab: Write-up
+
+## 1. What I built
+A small RAG question-answering system over 26 Wikipedia articles on machine
+learning, plus an evaluation harness that measures retrieval hit-rate,
+answer faithfulness and refusal behavior.
+
+- Documents: 26 Wikipedia articles (CC BY-SA), listed in SOURCES.md
+- Chunking: word-based, 300 words (overlap 50) and 150 words (overlap 25)
+- Embeddings: sentence-transformers all-MiniLM-L6-v2, cosine similarity (NumPy)
+- Generator: gemini-3.5-flash-lite, temperature 0, strict "answer only from context" prompt
+- Judge: [gemini-3.5-flash / same model], claim-by-claim
+- Test set: 36 questions (30 answerable, 6 unanswerable), written by [me / drafted by an AI assistant
+  and verified by me against the source documents]
+
+## 2. How the metrics work
+- **Hit-rate@k:** share of answerable questions where the gold document appears in the top-k chunks.
+- **MRR:** average of 1/rank of the gold document (0 if missing).
+- **Faithfulness:** the judge splits each non-refused answer into claims and marks each as supported by
+  the retrieved chunks or not. Score = supported claims / total claims.
+- **Refusal rate:** share of unanswerable questions where the system said it didn't know.
+- **False refusal rate:** share of answerable questions where it refused anyway.
+
+## 4. Results
+
+### Retrieval
+(paste your table from results/results.md)
+
+| Config | Answerable Qs | Hit-rate | MRR |
+|---|---|---|---|
+| chunk=300, k=3 | 30 | hit-rate@3=0.967 | MRR=0.967 |
+| chunk=150, k=3 | 30 | hit-rate@3=0.967 | MRR=0.911 |
+| chunk=300, k=5 | 30 | hit-rate@5=1.000 | MRR=0.973 |
+| chunk=150, k=5 | 30 | hit-rate@5=0.967 | MRR=0.911 |
+
+Hit is judged at document level (gold document appears in top-k chunks).
+
+
+### Generation
+| Config | Faithfulness | Fully supported answers | Refusal (unanswerable) | False refusal |
+|---|---|---|---|---|
+| chunk300, k=3, strict | [ ] | [ ] | 6/6 | 2/30 |
+| chunk300, k=5, strict | | | | |
+| chunk150, k=3, strict | | | | |
+| chunk300, k=3, loose | | | | |
+
+[One or two sentences: what changed between rows, and whether the difference is large
+enough to trust. With 30 questions, one question is 3.3 points.]
+
+## 5. What failed and why
+
+### 5.1 Gradient boosting (retrieval miss)
+**Question:** "Which ensemble method builds trees one after another, with each new tree correcting the errors of the previous ones?"
+**Gold:** gradient_boosting.txt. **Retrieved (k=3):** decision_tree_learning, random_forest, random_forest.
+
+**Why (hypothesis, tested):** the question never says "boosting". Retrieval matched the general idea of
+a tree ensemble, so the more general articles ranked higher. When I asked "What is gradient boosting?"
+the correct document ranked first (0.702), so the document is retrievable and the weakness is
+descriptive, topic-less queries.
+
+**Config comparison:** only chunk300 with k=5 found the document (at rank 5). Since this is one question
+out of 30, I can't conclude that chunk size matters.
+
+**Limitation:** a hit means the right document came back, not that the chunk with the answer did.
+
+### 5.2 K-means workflow: a retrieval "hit" that still failed
+
+The k-means document was retrieved, so this counts as a hit in my hit-rate metric,
+but the system refused to answer. The top 3 chunks (chunk300, k=3) were
+#23 (software implementations), #11 (drawbacks) and #0 (introduction). The chunk
+describing the assign/update steps ranked [N] with score [X]. The query's word
+"workflow" and general k-means vocabulary matched chunks about usage and
+discussion rather than the algorithm description, so the generator had no steps
+to report and refused.
+
+Same lesson as the BERT case: document-level hit-rate overstates retrieval quality.
+
+### 5.3 Same hit-rate, more false refusals: chunk150 vs chunk300
+
+At k=3 both chunk sizes had hit-rate 0.967, but chunk150 refused 6 answerable
+questions against 2 for chunk300. Example: "What does BERT stand for?"
+At chunk150 the only chunk that spells out the name (#0, the article's first
+sentence) ranked 8th (score 0.481). The top 3 were other BERT chunks (prompting,
+model sizes, distribution shift) with scores 0.513-0.548. The retriever matched
+the topic ("BERT") rather than the passage containing the answer, so the generator
+had no answer in its context and refused. At chunk300 the same chunk ranked 2nd.
+
+Lesson: document-level hit-rate hides this failure. A "hit" only shows the right
+article came back, not the right passage.
+
+## 6. How reliable is the judge?
+- Self-judge faithfulness: [1.000]; separate judge: [ ]
+- I checked [20] verdicts by hand and agreed with the judge on [X/20].
+- Disagreements: [describe one or two]
+
+## 7. Limitations
+- Only 30 answerable questions, so differences of one question are not conclusive.
+- Hits are judged at document level, not chunk level.
+- Faithfulness checks support, not correctness. An answer can be supported by a chunk
+  and still be wrong or incomplete.
+- Questions are about well-known Wikipedia topics, so a model could answer some of them
+  from memory. The strict prompt and refusal checks reduce, but do not remove, this concern.
+- One embedding model and one generator; results may not transfer.
+
+## 8. AI tool usage
+- Claude (Anthropic) assisted with: project plan, code for chunking, indexing, retrieval,
+  RAG and evaluation scripts, and the first draft of the test questions.
+- I verified: [test questions against the source documents, all misses by reading the chunks,
+  X judge verdicts by hand].
+- Gemini API ([model names]) is used inside the system as generator and judge.
+
+
+
+
+
 ## Retrieval failure: gradient boosting
 
 **Question:** "Which ensemble method builds trees one after another, with each new tree correcting the errors of the previous ones?"
@@ -62,3 +177,37 @@ faithfulness (claims supported / total): 90/90 = 1.000
 answers fully supported: 1.000 (36 judged, 0 judge failures)
 refusal rate on unanswerable: 0.000 (0/6)
 false refusal rate on answerable: 0.000 (0/30)
+
+
+
+
+
+python src/retrieve.py "What does BERT stand for?"
+Loading weights: 100%|████████████████████████████████████████████████████████| 103/103 [00:00<00:00, 1662.91it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+0.539 | bert_language_model.txt #7
+models in general do not work effectively without the right side, thus being difficult to prompt. As an illustrative example, if one wishes to use BERT to continue a sentence fragment "Today, I went t ...
+
+0.491 | bert_language_model.txt #0
+Bidirectional encoder representations from transformers (BERT) is a language model introduced in October 2018 by researchers at Google. It learns to represent text as a sequence of vectors using self- ...
+
+0.487 | bert_language_model.txt #3
+example, BERTBASE is written as 12L/768H, BERTLARGE as 24L/1024H, and BERTTINY as 2L/128H. Training Pre-training BERT was pre-trained simultaneously on two tasks: Masked language modeling (MLM): In th ...
+
+
+
+
+
+ $env:INDEX="chunk150"
+>> python src/retrieve.py "What does BERT stand for?"
+>> $env:INDEX="chunk300"
+Loading weights: 100%|█████████████████████████████████████████████████████████| 103/103 [00:00<00:00, 554.87it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+0.548 | bert_language_model.txt #14
+models in general do not work effectively without the right side, thus being difficult to prompt. As an illustrative example, if one wishes to use BERT to continue a sentence fragment "Today, I went t ...
+
+0.520 | bert_language_model.txt #1
+learned by BERT. BERT was originally implemented in the English language at two model sizes, BERTBASE (110 million parameters) and BERTLARGE (340 million parameters). Both were trained on the Toronto  ...
+
+0.513 | bert_language_model.txt #8
+arises when the distribution of inputs seen during training differs significantly from the distribution encountered during inference. A trained BERT model might be applied to word representation (like ...
