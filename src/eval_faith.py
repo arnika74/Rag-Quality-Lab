@@ -74,6 +74,9 @@ def run(index_name="chunk300", k=3, style="strict", test_path="data/test_set.csv
           f"({len(scored)} judged, {(~res.judge_ok & ~res.refused).sum()} judge failures)")
     print(f"refusal rate on unanswerable: {unans.refused.mean():.3f} ({int(unans.refused.sum())}/{len(unans)})")
     print(f"false refusal rate on answerable: {ansable.refused.mean():.3f} ({int(ansable.refused.sum())}/{len(ansable)})")
+    print("answerable questions flagged as refused:")
+    for q in ansable[ansable.refused].question:
+        print("  -", q)
 
 
 if __name__ == "__main__":
