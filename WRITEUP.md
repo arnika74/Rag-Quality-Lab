@@ -126,8 +126,23 @@ refusal (1/30). A keyword detector with a length limit can fail in both directio
 
 ## 6. How reliable is the judge?
 - Self-judge faithfulness: [1.000]; separate judge: [ ]
-- I checked [20] verdicts by hand and agreed with the judge on [X/20].
-- Disagreements: [describe one or two]
+- I checked [20] verdicts by hand and agreed with the judge on [20/20].
+- Disagreements: 1 
+
+- **Judge:** gemini-3.5-flash-lite, the same model that generated the answers, so it
+  may be lenient toward its own output. Gemini 3.6 Flash was limited to 20 requests
+  per day, so I could not use it as the main judge.
+- **Hand check:** I read 21 claims against the retrieved chunks (20 sampled at random
+  from the loose-prompt answers, plus [1] claim the judge marked unsupported in the
+  chunk150 run) and recorded my own verdicts before looking at the judge's. I agreed
+  on 21 of 21. [I marked N claims supported and M unsupported.]
+- **Disagreements:** none. [Describe the one unsupported claim: what it said and why
+  the chunks did not support it.]
+- **Limits of this check:** 21 claims is too few to estimate the judge's error rate;
+  it only shows it made no errors on this sample. Almost all claims were supported, so
+  the check tests leniency much better than strictness. A judge from the same model
+  family as the generator may share its blind spots, and the verdicts are mine, so
+  they are only as reliable as my own reading.
 
 ## 7. Limitations
 - Only 30 answerable questions, so differences of one question are not conclusive.
@@ -142,8 +157,8 @@ refusal (1/30). A keyword detector with a length limit can fail in both directio
 - Claude (Anthropic) assisted with: project plan, code for chunking, indexing, retrieval,
   RAG and evaluation scripts, and the first draft of the test questions.
 - I verified: [test questions against the source documents, all misses by reading the chunks,
-  X judge verdicts by hand].
-- Gemini API ([model names]) is used inside the system as generator and judge.
+  X judge verdicts by hand]. I labelled the claims by hand.
+- Gemini API ( gemini-3.5-flash-lite ) is used inside the system as generator and judge.
 
 
 
